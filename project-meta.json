@@ -16,7 +16,7 @@
     "Canvas 2D",
     "Web Audio API"
   ],
-  "version": "1.1",
+  "version": "1.2",
   "license": "MIT",
   "topics": [
     "browser-game",
@@ -61,7 +61,7 @@
   },
   "docs": {
     "readme": "README.md",
-    "changelog": null,
+    "changelog": "CHANGELOG.md",
     "version_history": null,
     "roadmap": null,
     "security": null,

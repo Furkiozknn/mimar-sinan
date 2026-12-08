@@ -56,7 +56,7 @@
 > [!TIP]
 > **Goal:** Roof the hall (the blue cells) with a dome of the target size, keep windows open, raise minarets, stay within the stone budget, then remove the scaffolding. Earn up to 3 stars per commission: target dome size, stone left over, and a safety margin (stress &le; 80%, or &le; 90% in an earthquake).
 
-1. **Choose and place pieces:** Pick a structural piece from the bottom tray (`1`–`9`) and click a cell. Piers, walls, and buttresses stand on the ground; arches span two piers; domes rest on four corner supports; half-domes lean against the main dome; weight towers cap piers; minarets need their own cell.
+1. **Choose and place pieces:** Pick a structural piece from the bottom tray (`1`–`9`, `0` for the 10th piece) and click a cell. Piers, walls, and buttresses stand on the ground; arches span two piers; domes rest on four corner supports; half-domes lean against the main dome; weight towers cap piers; minarets need their own cell.
 2. **Monitor stone & stress:** Track your remaining stone budget in the top bar. Stress displays live as color tints (green &rarr; yellow &rarr; red); toggle stress views with `T` or hold `V` to inspect thrust vectors and middle-third kern boundaries inside each pier.
 3. **Test the structure (`Space`):** Remove the scaffolding and watch gravity—and in late commissions, earthquake tremors—test your masonry. If resultant thrust stays inside the middle third, the mosque stands and earns up to 3 stars.
 
@@ -78,7 +78,7 @@
 | Action | Mouse / touch | Keyboard |
 |---|---|---|
 | Place the selected piece | Click / tap a cell | |
-| Select a piece | Tray | `1`–`9` |
+| Select a piece | Tray | `1`–`9`, `0` |
 | Rotate (arches, half-domes) | Tray button, two-finger twist | `R` |
 | Remove a piece | Right-click, or eraser tool | `Del` over a cell, `E` eraser |
 | Remove scaffolding (test) | Tray button | `Space` |
@@ -150,6 +150,12 @@ The live state is on `window.mimar`.
 - Reference solutions: `node test-levels.js` passes all 15 reference solutions under gravity and earthquake
 
 ![Before and after](docs/redesign-before-after.png)
+
+## What's new in v1.2 (December 2026)
+
+- **Keyboard & settings:** `Esc` now saves and closes the Settings dialog cleanly; `Ctrl`/`Alt`/`Cmd` browser shortcuts no longer trigger game keys; `0` selects the 10th tray piece in Süleymaniye.
+- **Mobile & accessibility:** Touch radial menu now deletes the targeted piece directly and uses a 500 ms touch-only long press; collapse diagnostics and the mobile stress legend track the HUD height dynamically; the landscape tray scrolls horizontally; browser pinch-zoom is no longer blocked by the viewport meta tag.
+- **Visuals & stability:** The 3D sunset sky shifts to dusk on the ending screen; Daily Challenge brief preserves daily mode on language switch; collapse debris colors, WebGL context recovery, audio timer suspension, and `sim.js` sync were fixed. See [CHANGELOG.md](CHANGELOG.md) (Turkish).
 
 ## What's new in v1.1 (November 2026)
 
