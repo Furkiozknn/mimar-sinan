@@ -1,5 +1,13 @@
 # Değişiklik günlüğü
 
+## v1.3 · Aralık 2026 (oynanış turu)
+
+Yalnızca eklentiler: simülasyon, puanlama, bulmaca ve mevcut kayıt anahtarları değişmedi.
+
+- **İlk sipariş yönlendirmesi:** yeni oyuncu Mescit'i ilk kez açtığında (kayıtlı yerleşim yokken) ekranın üstünde 3 adımlı bir ipucu satırı çıkar: parça seç ve koy → şartları tamamla → iskeleyi kaldırıp sına. Yalnızca oturumluktur, kayıt anahtarı yoktur; ilk test başlayınca, yerleşim kaydedilince ya da Günlük/`?auto`/`?nosave` modlarında görünmez. Türkçe ve İngilizce.
+- **Çöküş geri bildirimi:** yapı çökerken kısa bir titreşim (Ayarlar'daki Titreşim açıksa; «Hareketi azalt» açıkken yok) ve taş yere inerken iki alçak gümleme sesi (Web Audio) eklendi. Tanı paneli zaten çöküş anında açılıyordu, o aynen kaldı.
+- **En az taş rekoru:** tamamlanan her siparişte kullanılan taş birimi, o sipariş için kişisel rekorla karşılaştırılıp sonuç ekranında gösterilir (ilk rekor / yeni rekor / mevcut rekor). Yeni anahtar: `mimarsinan.beststone`. Günün meydan okuması ve `?auto`/`?nosave` rekor yazmaz. Yıldız hesabı değişmedi.
+
 ## v1.2 · Aralık 2026
 
 - **Hızlı menü & dokunmatik:** uzun basmayla açılan radyal menüde hedef parçayı doğrudan silme düzeltildi; uzun basma yalnızca dokunmatik/kalem işaretçilerle sınırlandı ve yanlışlıkla açılmayı önlemek için 500 ms'ye çıkarıldı.

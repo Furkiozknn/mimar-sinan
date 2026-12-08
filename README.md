@@ -151,6 +151,12 @@ The live state is on `window.mimar`.
 
 ![Before and after](docs/redesign-before-after.png)
 
+## What's new in v1.3 (December 2026)
+
+- **First-commission guide:** on the very first Mescit build (no saved layout) a three-step hint line walks you through pick a piece → meet the requirements → remove the scaffold and test. Session-only, no save key.
+- **Collapse feedback:** a short vibration (if Vibration is on and Reduce motion is off) and a low double thud as the stone lands.
+- **Least-stone record:** each completed commission compares the stone used against your personal best, shown on the result card (`mimarsinan.beststone`). Stars and balance are unchanged.
+
 ## What's new in v1.2 (December 2026)
 
 - **Keyboard & settings:** `Esc` now saves and closes the Settings dialog cleanly; `Ctrl`/`Alt`/`Cmd` browser shortcuts no longer trigger game keys; `0` selects the 10th tray piece in Süleymaniye.

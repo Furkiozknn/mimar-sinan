@@ -341,6 +341,16 @@ i[data-icon] svg { width: 100%; height: 100%; }
   font-weight: 600;
 }
 .req.bad i { color: var(--red); }
+/* Tur 2: ilk sipariş yönlendirme çubuğu (yalnızca ilk siparişte, kayıtsız; animasyonsuz) */
+.tutor {
+  margin-top: 6px; width: max-content; max-width: min(100%, 420px);
+  font-size: 13.5px; line-height: 1.35; padding: 7px 12px; border-radius: 3px;
+  background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--gold);
+  color: var(--ink); font-family: var(--fm); box-shadow: 0 4px 12px rgba(20, 32, 52, 0.18);
+  pointer-events: none;
+}
+.tutor[hidden] { display: none; }
+html[data-arena-contrast] .tutor, html[data-arena-high-contrast] .tutor { border-color: var(--ink); border-left-width: 6px; }
 
 .toasts {
   position: absolute;
@@ -1178,6 +1188,7 @@ input[type=range] {
   .mbar { width: 56px; }
   .notes { top: calc(var(--hudb, 112px) + 6px); }
   .req { font-size: 12px; padding: 4px 8px; }
+  .tutor { max-width: min(420px, calc(100% - 144px)); font-size: 12px; padding: 5px 8px; }
   .pcards { grid-template-columns: 1fr; }
   .tbtn { min-width: 48px; height: 54px; padding: 2px 3px; }
   .tbtn i[data-icon] { width: 26px; height: 26px; }
@@ -1191,6 +1202,7 @@ input[type=range] {
 @media (max-width: 760px) and (pointer: coarse) { .legend .keys { display: none; } } /* V / T keyboard help: no keys on a touch phone */
 @media (max-height: 500px) {
   .legend { display: none; }
+  .tutor { max-width: min(100%, 420px); font-size: 12px; padding: 4px 8px; }
   .tray { flex-wrap: nowrap; gap: 4px; padding: 4px 6px; bottom: calc(4px + var(--sa-b)); width: max-content; max-width: calc(100vw - 12px); overflow-x: auto; justify-content: flex-start; -webkit-overflow-scrolling: touch; }
   .tray .grp { flex-wrap: nowrap; gap: 3px; flex-shrink: 0; }
   .tray .sep { flex-shrink: 0; }
@@ -2294,7 +2306,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
     <button class="ibtn" id="bLang" data-tt="language" aria-label="Dil">TR</button>
   </div>
 </div>
-<div class="notes"><div id="reqs" class="reqs" hidden></div><div id="toasts" class="toasts" role="status" aria-live="polite"></div></div>
+<div class="notes"><div id="reqs" class="reqs" hidden></div><div id="tutor" class="tutor" role="status" hidden></div><div id="toasts" class="toasts" role="status" aria-live="polite"></div></div>
 
 <!-- Failure Diagnostics Panel -->
 <div id="failureDiagnostics" class="fail-diag diag-panel glass bp" role="alert" aria-live="assertive" hidden>
@@ -2469,6 +2481,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
     <div class="rhead"><h2 class="serif" id="rTitle"></h2><div class="bigstars" id="rStars"></div></div>
     <p class="rec" id="rRec" hidden></p>
     <p class="rpred" id="rDaily" hidden></p>
+    <p class="rpred" id="rBest" hidden></p>
     <p class="rpred" id="rPred" hidden></p>
     <p class="note" id="rNote" style="margin:0 0 8px"></p>
     <div class="starlist" id="rList"></div>
@@ -2583,6 +2596,11 @@ const MKEY = 'mimarsinan.mastery';
 const MASTERY = { pts: 0, n: 0, ok: 0, pieceOk: 0 };
 if (!FLAG.auto && !FLAG.nosave) { try { const v = JSON.parse(localStorage.getItem(MKEY) || 'null'); if (v && typeof v === 'object' && !Array.isArray(v)) for (const k in MASTERY) MASTERY[k] = Math.max(0, Math.floor(Number(v[k]) || 0)); } catch (e) { /* private mode or bad JSON */ } }
 function saveMastery() { if (FLAG.nosave || FLAG.auto) return; try { localStorage.setItem(MKEY, JSON.stringify(MASTERY)); } catch (e) { /* private mode */ } }
+// Tur 2: personal best per commission = fewest stone units used by a completed build (own key, additive; not saved in ?auto or ?nosave)
+const SKEY = 'mimarsinan.beststone';
+const BESTSTONE = {};
+if (!FLAG.auto && !FLAG.nosave) { try { const v = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (v && typeof v === 'object' && !Array.isArray(v)) for (let i = 0; i < 15; i++) { if (typeof v[i] !== 'number' || !Number.isFinite(v[i])) continue; const n = Math.floor(v[i]); if (n > 0 && n < 100000) BESTSTONE[i] = n; } } catch (e) { /* private mode or bad JSON */ } }
+function saveBestStone() { if (FLAG.nosave || FLAG.auto) return; try { localStorage.setItem(SKEY, JSON.stringify(BESTSTONE)); } catch (e) { /* private mode */ } }
 const PRED_PTS = { outcome: 10, piece: 15 }; // right stands/collapses call; bonus for naming the first piece to fail
 const masteryAcc = () => MASTERY.n ? Math.round(MASTERY.ok / MASTERY.n * 100) : 0;
 function saveSettings() { store('settings', SET); }
@@ -2632,6 +2650,8 @@ const I18N = {
     stressOn: 'Gerilme renkleri açık', stressOff: 'Gerilme renkleri kapalı', colorblind: 'Renk körlüğü', off: 'Kapalı', on: 'Açık',
     colorblindOn: 'Renk körlüğü deseni açık', colorblindOff: 'Renk körlüğü deseni kapalı', zoom: 'Yakınlaştırmak için tekerlek ya da iki parmak',
     unit: 'birim', pieces: 'Parçalar', patron: 'Sipariş veren', orbit: 'Sağ tık ya da boş alana sürükle: döndür', orbitTouch: 'Boş alanda parmağını sürükle: döndür · iki parmak: yakınlaştır · uzun bas: hızlı menü',
+    tutorPlace: 'Alttaki tepsiden bir parça seç, sonra ızgaradaki bir hücreye dokun ya da tıkla.', tutorBuild: 'İyi gidiyor! Sol üstteki şartları tamamla: harimi örtecek parçalar koy, gerilmeyi yeşil tut.', tutorTest: 'Şartlar tamam. İskeleyi kaldırıp yapıyı sınamak için «İskeleyi kaldır» düğmesine bas (Boşluk).',
+    bestStone: 'En az taş rekorun: {b} birim · bu denemede {n}', bestStoneNew: 'Yeni taş rekoru: {n} birim (önceki {b})', bestStoneFirst: 'İlk taş rekorun kaydedildi: {n} birim',
     glLost: 'Grafik bağlamı kesildi, yeniden kuruluyor…', glRestored: 'Grafik bağlamı geri geldi',
     lesson: 'Sinan\'ın defteri',
     daily: 'Günün Meydan Okuması', dailyInfo: '({n}. {name} · seri {s} · en iyi {b})', dailyDone: '({n}. {name} · bugün tamam · seri {s})',
@@ -2703,6 +2723,8 @@ const I18N = {
     stressOn: 'Stress colours on', stressOff: 'Stress colours off', colorblind: 'Colorblind', off: 'Off', on: 'On',
     colorblindOn: 'Colorblind pattern on', colorblindOff: 'Colorblind pattern off', zoom: 'Wheel or pinch to zoom',
     unit: 'units', pieces: 'Pieces', patron: 'Patron', orbit: 'Right-drag or drag empty ground: orbit', orbitTouch: 'Drag empty ground: orbit · two fingers: zoom · long-press: quick menu',
+    tutorPlace: 'Pick a piece from the tray below, then tap or click a cell on the grid.', tutorBuild: 'Going well! Meet the requirements at top left: cover the hall and keep the stress green.', tutorTest: 'Requirements met. Press "Remove the scaffolding" (Space) to remove the scaffold and test the structure.',
+    bestStone: 'Your least-stone record: {b} units · this try {n}', bestStoneNew: 'New least-stone record: {n} units (was {b})', bestStoneFirst: 'First least-stone record saved: {n} units',
     glLost: 'Graphics context lost, restoring…', glRestored: 'Graphics context restored',
     lesson: 'Sinan\'s notebook',
     daily: 'Daily challenge', dailyInfo: '({n}. {name} · streak {s} · best {b})', dailyDone: '({n}. {name} · done today · streak {s})',
@@ -3711,7 +3733,7 @@ const G = {
   camYaw: -0.7, camPitch: 0.62, camDist: 16, camTarget: new THREE.Vector3(0, 1, 0), orbitAuto: 0, shake: 0, settingsFrom: 'title', testSnapshot: null, skyline: null, chiselNext: 1,
   // Slow-mo Collapse Camera: 0.3x tick rate for 1.5s and camera lerp to failing piece
   slowMo: { active: false, timer: 0, duration: 1.5, scale: 0.3, timeScale: 1.0, targetCoord: null, startTarget: null, startDist: 16, targetDist: 16, lerpElapsed: 0, lerpDuration: 1.2, isTransitioning: false, failingPiece: null },
-  timeScale: 1.0, defaultCamDist: 16,
+  timeScale: 1.0, defaultCamDist: 16, tutor: false, tutorDone: false,
 };
 const pieceGroup = new THREE.Group(); site.add(pieceGroup);
 function cloneP(p) { return { t: p.t, x: p.x, z: p.z, r: p.r || 0, s: p.s || 0 }; }
@@ -4019,11 +4041,27 @@ function hideFailureDiagnostics(immediate = false) {
 // ---------------------------------------------------------------------------
 // Collapse: cracks, then rigid bodies falling, debris and dust
 // ---------------------------------------------------------------------------
+// Tur 2: collapse feedback beyond the visuals: a short haptic pattern (the kit's Vibration setting gates navigator.vibrate; skipped on reduced motion)
+// and a low double thud as the stone lands. Feedback only: the sim, the bodies and the scoring never read it.
+let collapseTimers = [];
+function clearCollapseFeel() { for (const id of collapseTimers) clearTimeout(id); collapseTimers.length = 0; }
+function collapseFeel() {
+  clearCollapseFeel();
+  if (FLAG.auto || G.simming) return;
+  if (!calm() && navigator.vibrate) try { navigator.vibrate([40, 30, 70]); } catch (e) { /* unsupported */ }
+  const testRef = G.test;
+  const ok = () => G.state === 'test' && !G.paused && !G.hidden && G.test === testRef && testRef && testRef.phase === 'collapse' && AUD.ctx && AUD.ctx.state === 'running';
+  collapseTimers.push(setTimeout(() => {
+    if (!ok()) return;
+    sfxThud(0.55, 52);
+    collapseTimers.push(setTimeout(() => { if (ok()) sfxThud(0.4, 44); }, 170));
+  }, 650));
+}
 function startCollapse(sim) {
   const failing = G.pieces.filter(p => sim.res.get(p).status === 'fail'); const firsts = topFailures(sim);
   G.bodiesList = failing.map(p => { const m = G.meshes.get(p); const r = sim.res.get(p); const dir = r.dir && (r.dir[0] || r.dir[1]) ? r.dir : [Math.random() - 0.5, Math.random() - 0.5]; const l = Math.hypot(dir[0], dir[1]) || 1;
     return { p, m, t: 0, phase: 'crack', base: m.position.clone(), dir: [dir[0] / l, dir[1] / l], v: new THREE.Vector3(), w: new THREE.Vector3(), settled: false, first: firsts.includes(p), size: p.t === 'dome' ? p.s : p.t === 'half' ? p.s * 0.7 : p.t === 'minaret' ? 7 : PT[p.t].h || 1, grey: p.t === 'dome' || p.t === 'half' }; });
-  sfxCrack(); for (const b of G.bodiesList) puff(b.m.position.x, b.m.position.y + 0.5, b.m.position.z, 10, 1, 0.8);
+  sfxCrack(); collapseFeel(); for (const b of G.bodiesList) puff(b.m.position.x, b.m.position.y + 0.5, b.m.position.z, 10, 1, 0.8);
   recordSimState(sim, G.L, G.pieces);
   showFailureDiagnostics();
 
@@ -4207,8 +4245,8 @@ addEventListener('keydown', e => {
     }
   }
 });
-function hudVisible(v) { $('predict').hidden = true; if (!v && typeof closeRadial === 'function') closeRadial(); $('hud').hidden = !v; $('tools').hidden = !v; $('reqs').hidden = !v; $('legend').hidden = !v; }
-function goTitle() { hideFailureDiagnostics(true); resetSlowMo(); resetCamera(); G.daily = null; G.state = 'title'; G.paused = false; hudVisible(false); showOverlay('title'); refreshTitle(); if (!G.L) { G.L = LEVELS[0]; drawGrid(G.L); placeProps(G.L); frameLevel(); } G.camDist = Math.max(G.camDist, 22); G.camPitch = 0.5; }
+function hudVisible(v) { if (!v && $('tutor')) $('tutor').hidden = true; $('predict').hidden = true; if (!v && typeof closeRadial === 'function') closeRadial(); $('hud').hidden = !v; $('tools').hidden = !v; $('reqs').hidden = !v; $('legend').hidden = !v; }
+function goTitle() { clearCollapseFeel(); hideFailureDiagnostics(true); resetSlowMo(); resetCamera(); G.daily = null; G.state = 'title'; G.paused = false; hudVisible(false); showOverlay('title'); refreshTitle(); if (!G.L) { G.L = LEVELS[0]; drawGrid(G.L); placeProps(G.L); frameLevel(); } G.camDist = Math.max(G.camDist, 22); G.camPitch = 0.5; }
 function refreshTitle() {
   const n = PROG.stars.filter(s => s > 0).length, s = PROG.stars.reduce((a, b) => a + (b || 0), 0);
   $('bestLine').textContent = (n ? t('bestLine', { s, n }) : t('bestNone')) + (MASTERY.n ? ' · ' + t('masteryLine', { s: MASTERY.pts, a: masteryAcc(), n: MASTERY.n }) : '');
@@ -4286,11 +4324,14 @@ function openBrief(i, daily = null) {
   drawGrid(G.L); placeProps(G.L); frameLevel(); clearPieces(); buildScaffold(G.L, []); clearDebris(); scaffoldLower = 0; poles.visible = rails.visible = true;
 }
 function beginPlay(restoreLayout) {
+  clearCollapseFeel();
   hideFailureDiagnostics(true);
   resetSlowMo(); resetCamera();
   G.state = 'play'; G.paused = false; G.undo = []; G.hint = null; G.test = null; G.pred = null; $('predict').hidden = true; G.lastResult = null; clearDebris(); scaffoldLower = 0; poles.visible = rails.visible = true;
   const saved = restoreLayout || (PROG.layouts[G.li] && !FLAG.auto ? PROG.layouts[G.li] : null);
   setPieces(saved || []); G.sel = G.L.tray[0]; G.rot = 0; buildTray(); refreshTray(); hudVisible(true); showOverlay(null); updateHud(); updateReqs(); canvas.focus();
+  const hasSaved = !!(saved && saved.length) || !!(PROG.layouts[0] && PROG.layouts[0].length) || PROG.stars[0] > 0;
+  G.tutor = G.li === 0 && !hasSaved && !G.tutorDone && !G.daily && !FLAG.auto && !FLAG.nosave; updateTutor();
   if (G.li === 0 && !saved && !FLAG.auto) toast(t(matchMedia('(pointer: coarse)').matches ? 'orbitTouch' : 'orbit'), 'info'); // touch: no right-click
 }
 // pred: null (no prediction) or { kind: 'stands' | 'falls', piece: a piece of G.pieces or null }
@@ -4299,6 +4340,8 @@ function startTest(pred = null) {
   if (typeof closeRadial === 'function') closeRadial();
   if (G.state !== 'play' || G.paused) return;
   if (!G.pieces.length) { toast(t('empty'), 'bad'); return; }
+  clearCollapseFeel();
+  G.tutor = false; G.tutorDone = true; updateTutor();
   G.testSnapshot = G.pieces.map(cloneP); G.state = 'test'; G.hint = null; ghost.visible = false; $('tools').hidden = true; $('reqs').hidden = true;
   G.test = { t: 0, phase: 'lower', quakeDone: false, ev: evaluate(G.L, G.pieces), pred: pred && (pred.kind === 'stands' || pred.kind === 'falls') ? { kind: pred.kind, piece: pred.kind === 'falls' && G.pieces.includes(pred.piece) ? pred.piece : null } : null };
   toast(t('testing'), 'info'); sfxCreak();
@@ -4309,7 +4352,7 @@ function openPredict() {
   if (typeof closeRadial === 'function') closeRadial();
   if (G.state !== 'play' || G.paused) return;
   if (!G.pieces.length) { toast(t('empty'), 'bad'); return; }
-  G.state = 'predict'; G.pred = { kind: null, piece: null }; G.hint = null; G.hover = null; ghost.visible = false;
+  G.state = 'predict'; G.pred = { kind: null, piece: null }; G.hint = null; G.hover = null; ghost.visible = false; updateTutor();
   $('tools').hidden = true; $('predict').hidden = false; $('pAsk').hidden = false; $('pPick').hidden = true; predictText(); sfxClick(); $('bPStands').focus();
 }
 function predictText() {
@@ -4317,7 +4360,7 @@ function predictText() {
   $('pQ').innerHTML = pick ? `${t('pPick')}<small>${G.pred.piece ? t('pPicked', { n: pieceLabel(G.pred.piece) }) : t('pPickSub')}</small>` : `${t('predictQ')}<small>${t('predictSub')}</small>`;
   $('bPGo').disabled = !G.pred.piece;
 }
-function predictBack() { if (G.state !== 'predict') return; $('predict').hidden = true; G.pred = null; G.state = 'play'; $('tools').hidden = false; if (G.ev) applyTints(G.ev.gravity); sfxClick(); canvas.focus(); }
+function predictBack() { if (G.state !== 'predict') return; $('predict').hidden = true; G.pred = null; G.state = 'play'; $('tools').hidden = false; if (G.ev) applyTints(G.ev.gravity); updateTutor(); sfxClick(); canvas.focus(); }
 function predictChoose(kind) {
   if (G.state !== 'predict') return; G.pred.kind = kind; G.pred.piece = null; sfxClick();
   if (kind === 'falls') { $('pAsk').hidden = true; $('pPick').hidden = false; predictText(); return; }
@@ -4362,6 +4405,14 @@ function finishTest() {
   if (G.daily && complete && !FLAG.auto && !FLAG.nosave) G.dailyRes = G.daily.complete(ev.starCount);
   const rd = $('rDaily'); rd.hidden = !G.daily;
   if (G.daily) rd.textContent = G.dailyRes ? t('dailyRes', { d: dayText(G.daily.day), s: G.dailyRes.streak, b: G.dailyRes.best }) : t('dailyFail', { d: dayText(G.daily.day) });
+  // Tur 2: least-stone personal best (campaign builds only; display-only for ?auto/?nosave, nothing saved there)
+  const rb = $('rBest'); rb.hidden = true;
+  if (complete && !G.daily && ev.used > 0) {
+    const old = BESTSTONE[G.li];
+    if (!old || ev.used < old) { BESTSTONE[G.li] = ev.used; saveBestStone(); rb.textContent = old ? t('bestStoneNew', { n: ev.used, b: old }) : t('bestStoneFirst', { n: ev.used }); }
+    else rb.textContent = t('bestStone', { n: ev.used, b: old });
+    rb.hidden = false;
+  }
   // Predict-then-test: score the prediction against what the test did
   const pr = G.test.pred, firsts = fell ? firstFailures(ev) : []; let pred = null;
   if (pr) {
@@ -4419,6 +4470,7 @@ function togglePause(force) {
   if (G.state !== 'play' && G.state !== 'test') return;
   G.paused = force === undefined ? !G.paused : force;
   if (G.paused) showOverlay('pause'); else showOverlay(null);
+  updateTutor();
   if (AUD.ctx) { if (G.paused) AUD.ctx.suspend(); else AUD.ctx.resume(); }
 }
 function openSettings(from) {
@@ -4509,6 +4561,14 @@ function updateReqs() {
   if (L.windows) rows.push([!req.unmet.includes('windows'), req.unmet.includes('windows') ? t('reqWinBad') : t('reqWin')]);
   if (L.quake) rows.push([null, t('reqQuake', { n: Math.round(L.quake * 100) })]);
   $('reqs').innerHTML = rows.map(([ok, s]) => `<span class="req ${ok === null ? '' : ok ? 'ok' : 'bad'}"><i data-icon>${ok === null ? ICON.quake : ok ? ICON.check : ICON.cross}</i>${s}</span>`).join('');
+  updateTutor();
+}
+// Tur 2: first-commission guide line (session-only flag G.tutor; no save key, no animation). Steps follow the board: empty -> building -> ready to test.
+function updateTutor() {
+  const el = $('tutor'); if (!el) return;
+  if (!G.tutor || G.state !== 'play' || G.paused) { el.hidden = true; return; }
+  const k = !G.pieces.length ? 'tutorPlace' : G.ev && G.ev.complete ? 'tutorTest' : 'tutorBuild';
+  el.textContent = t(k); el.hidden = false;
 }
 function buildTray() {
   const g = $('pieceGrp'); g.innerHTML = '';
