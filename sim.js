@@ -212,6 +212,17 @@ function evaluate(level, pieces) {
   const stars = complete ? [req.bestDome >= level.dome, left >= Math.round(level.budget * level.par), q ? Math.max(g.worst, q.worst) <= 0.9 : g.worst <= 0.8] : [false, false, false];
   return { req, gravity: g, quake: q, stands, quakeOk, used, left, complete, stars, starCount: stars.filter(Boolean).length };
 }
+// The simulation the test collapses with: gravity if it fails, else the earthquake if that fails, else none (the test's own order).
+function failingSim(ev) { return ev.gravity.failed ? ev.gravity : ev.quake && ev.quake.failed ? ev.quake : null; }
+// The pieces that fail first: the primary failures (not the ones that only lose their support) with the highest stress.
+// Ties all count. Read-only: it ranks what simulate() already decided.
+function topFailures(sim) {
+  if (!sim) return [];
+  let top = -Infinity, out = [];
+  for (const [p, r] of sim.res) { if (r.status !== 'fail' || r.reason === 'support') continue; if (r.stress > top + 1e-9) { top = r.stress; out = [p]; } else if (r.stress > top - 1e-9) out.push(p); }
+  return out;
+}
+const firstFailures = ev => topFailures(failingSim(ev));
 
 // ---------------------------------------------------------------------------
 // The 15 commissions. Each has a reference solution (ref) that the same simulation must pass; the hint shows its next piece.
@@ -279,4 +290,4 @@ const LEVELS = [
           P('minaret', 0, 0), P('minaret', 10, 0), P('minaret', 0, 10), P('minaret', 10, 10)] },
 ];
 // @sim-end
-if (typeof module !== 'undefined') module.exports = { PT, LEVELS, hallCells, simulate, evaluate, canPlace, footprint, pieceCost, checkRequirements, halfInfo, archEnds, P, many, sq, corner };
+if (typeof module !== 'undefined') module.exports = { PT, LEVELS, hallCells, simulate, evaluate, failingSim, topFailures, firstFailures, canPlace, footprint, pieceCost, checkRequirements, halfInfo, archEnds, P, many, sq, corner };
