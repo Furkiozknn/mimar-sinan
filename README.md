@@ -151,6 +151,12 @@ The live state is on `window.mimar`.
 
 ![Before and after](docs/redesign-before-after.png)
 
+## What's new in v1.4 (December 2026)
+
+- **Stage strip on the result card:** Gravity · Earthquake · Safety margin, each ✓ / ✗ / – (not reached), so you see why a commission earned the stars it did. Built from the existing evaluation; stars are unchanged.
+- **Peak-stress record and stone par:** completed commissions compare your peak stress with your personal best (`mimarsinan.bestmargin`) and show the stone left against the 3rd-star par. Daily and `?auto`/`?nosave` do not save it.
+- **"Try this" hint after a collapse:** one rule-based line (buttress, extra pier, support underneath…) under the collapse reason, shown only after the test so Predict stays fair.
+
 ## What's new in v1.3 (December 2026)
 
 - **First-commission guide:** on the very first Mescit build (no saved layout) a three-step hint line walks you through pick a piece → meet the requirements → remove the scaffold and test. Session-only, no save key.
