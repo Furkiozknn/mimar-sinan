@@ -694,6 +694,9 @@ html[data-arena-contrast] .tutor, html[data-arena-high-contrast] .tutor { border
 .predict .grp .btn.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
 .rpred { margin: 0 0 8px; padding: 6px 8px; border-left: 3px solid var(--gold); background: rgba(201, 163, 74, 0.08); font-size: 13px; line-height: 1.4; }
 .rpred.bad { border-left-color: var(--ink3); background: rgba(56, 76, 102, 0.06); }
+.rstages { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; padding: 6px 8px; border-left: 3px solid var(--ink3); background: rgba(56, 76, 102, 0.06); font-size: 13px; line-height: 1.4; }
+.rstages span { white-space: nowrap; }
+.rstages b { font-weight: 700; }
 
 /* ==========================================================================
    MODALS, PANELS & CONTROLS
@@ -2482,6 +2485,8 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
     <p class="rec" id="rRec" hidden></p>
     <p class="rpred" id="rDaily" hidden></p>
     <p class="rpred" id="rBest" hidden></p>
+    <p class="rpred" id="rMargin" hidden></p>
+    <div class="rstages" id="rStages" role="group" hidden></div>
     <p class="rpred" id="rPred" hidden></p>
     <p class="note" id="rNote" style="margin:0 0 8px"></p>
     <div class="starlist" id="rList"></div>
@@ -2601,6 +2606,11 @@ const SKEY = 'mimarsinan.beststone';
 const BESTSTONE = {};
 if (!FLAG.auto && !FLAG.nosave) { try { const v = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (v && typeof v === 'object' && !Array.isArray(v)) for (let i = 0; i < 15; i++) { if (typeof v[i] !== 'number' || !Number.isFinite(v[i])) continue; const n = Math.floor(v[i]); if (n > 0 && n < 100000) BESTSTONE[i] = n; } } catch (e) { /* private mode or bad JSON */ } }
 function saveBestStone() { if (FLAG.nosave || FLAG.auto) return; try { localStorage.setItem(SKEY, JSON.stringify(BESTSTONE)); } catch (e) { /* private mode */ } }
+// Tur 3: personal best peak stress (whole percent, lower is better) per commission; own key, additive; not saved in ?auto or ?nosave
+const BKEY = 'mimarsinan.bestmargin';
+const BESTMARGIN = {};
+if (!FLAG.auto && !FLAG.nosave) { try { const v = JSON.parse(localStorage.getItem(BKEY) || 'null'); if (v && typeof v === 'object' && !Array.isArray(v)) for (let i = 0; i < 15; i++) { if (typeof v[i] !== 'number' || !Number.isFinite(v[i])) continue; const n = Math.floor(v[i]); if (n > 0 && n < 1000) BESTMARGIN[i] = n; } } catch (e) { /* private mode or bad JSON */ } }
+function saveBestMargin() { if (FLAG.nosave || FLAG.auto) return; try { localStorage.setItem(BKEY, JSON.stringify(BESTMARGIN)); } catch (e) { /* private mode */ } }
 const PRED_PTS = { outcome: 10, piece: 15 }; // right stands/collapses call; bonus for naming the first piece to fail
 const masteryAcc = () => MASTERY.n ? Math.round(MASTERY.ok / MASTERY.n * 100) : 0;
 function saveSettings() { store('settings', SET); }
@@ -2652,6 +2662,13 @@ const I18N = {
     unit: 'birim', pieces: 'Parçalar', patron: 'Sipariş veren', orbit: 'Sağ tık ya da boş alana sürükle: döndür', orbitTouch: 'Boş alanda parmağını sürükle: döndür · iki parmak: yakınlaştır · uzun bas: hızlı menü',
     tutorPlace: 'Alttaki tepsiden bir parça seç, sonra ızgaradaki bir hücreye dokun ya da tıkla.', tutorBuild: 'İyi gidiyor! Sol üstteki şartları tamamla: harimi örtecek parçalar koy, gerilmeyi yeşil tut.', tutorTest: 'Şartlar tamam. İskeleyi kaldırıp yapıyı sınamak için «İskeleyi kaldır» düğmesine bas (Boşluk).',
     bestStone: 'En az taş rekorun: {b} birim · bu denemede {n}', bestStoneNew: 'Yeni taş rekoru: {n} birim (önceki {b})', bestStoneFirst: 'İlk taş rekorun kaydedildi: {n} birim',
+    stGrav: 'Yerçekimi', stQuake: 'Deprem', stMargin: 'Güvenlik payı',
+    mgNow: 'En çok gerilme %{n} · kişisel en iyi %{b}', mgNew: 'Yeni en düşük gerilme: %{n} (önceki %{b})', mgFirst: 'İlk gerilme kaydın: %{n}', mgPar: 'artan taş {l} (3. yıldız için en az {p})',
+    hint_thrust: 'İpucu: itki dışarı kaçıyor. Yanına payanda ya da ağırlık kulesi koy; kubbeyi küçültmek de yardım eder.',
+    hint_crush: 'İpucu: ayak fazla yük taşıyor. Yükü paylaşacak ek ayak koy ya da üstteki ağırlığı azalt.',
+    hint_unsupported: 'İpucu: parçanın altı boş. Altına ayak ya da duvar koy.',
+    hint_uneven: 'İpucu: dayanakları aynı yüksekliğe getir.',
+    hint_needsPiers: 'İpucu: büyük kubbeyi duvara değil ayaklara oturt.',
     glLost: 'Grafik bağlamı kesildi, yeniden kuruluyor…', glRestored: 'Grafik bağlamı geri geldi',
     lesson: 'Sinan\'ın defteri',
     daily: 'Günün Meydan Okuması', dailyInfo: '({n}. {name} · seri {s} · en iyi {b})', dailyDone: '({n}. {name} · bugün tamam · seri {s})',
@@ -2725,6 +2742,13 @@ const I18N = {
     unit: 'units', pieces: 'Pieces', patron: 'Patron', orbit: 'Right-drag or drag empty ground: orbit', orbitTouch: 'Drag empty ground: orbit · two fingers: zoom · long-press: quick menu',
     tutorPlace: 'Pick a piece from the tray below, then tap or click a cell on the grid.', tutorBuild: 'Going well! Meet the requirements at top left: cover the hall and keep the stress green.', tutorTest: 'Requirements met. Press "Remove the scaffolding" (Space) to remove the scaffold and test the structure.',
     bestStone: 'Your least-stone record: {b} units · this try {n}', bestStoneNew: 'New least-stone record: {n} units (was {b})', bestStoneFirst: 'First least-stone record saved: {n} units',
+    stGrav: 'Gravity', stQuake: 'Earthquake', stMargin: 'Safety margin',
+    mgNow: 'Peak stress {n}% · personal best {b}%', mgNew: 'New lowest peak stress: {n}% (was {b}%)', mgFirst: 'First stress record saved: {n}%', mgPar: 'stone left {l} (at least {p} for the 3rd star)',
+    hint_thrust: 'Hint: the thrust is escaping outward. Add a buttress or a weight tower beside it; a smaller dome helps too.',
+    hint_crush: 'Hint: a pier carries too much load. Add a pier to share it, or lighten what sits above.',
+    hint_unsupported: 'Hint: the piece has nothing under it. Put a pier or wall beneath.',
+    hint_uneven: 'Hint: bring the supports to the same height.',
+    hint_needsPiers: 'Hint: seat the big dome on piers, not walls.',
     glLost: 'Graphics context lost, restoring…', glRestored: 'Graphics context restored',
     lesson: 'Sinan\'s notebook',
     daily: 'Daily challenge', dailyInfo: '({n}. {name} · streak {s} · best {b})', dailyDone: '({n}. {name} · done today · streak {s})',
@@ -4413,6 +4437,24 @@ function finishTest() {
     else rb.textContent = t('bestStone', { n: ev.used, b: old });
     rb.hidden = false;
   }
+  // Tur 3: peak-stress personal best + par line (display only; stars and scoring are untouched)
+  const worst = Math.max(ev.gravity.worst, ev.quake ? ev.quake.worst : 0);
+  const rmg = $('rMargin'); rmg.hidden = true;
+  if (complete && !G.daily) {
+    const pct = Math.max(1, Math.round(worst * 100)), oldM = BESTMARGIN[G.li];
+    const head = !oldM ? t('mgFirst', { n: pct }) : pct < oldM ? t('mgNew', { n: pct, b: oldM }) : t('mgNow', { n: pct, b: oldM });
+    if (!oldM || pct < oldM) { BESTMARGIN[G.li] = pct; saveBestMargin(); }
+    rmg.textContent = head + ' · ' + t('mgPar', { l: ev.left, p: Math.round(G.L.budget * G.L.par) });
+    rmg.hidden = false;
+  }
+  // Tur 3: stage strip built from the existing evaluation (no new simulation): gravity, earthquake, safety margin
+  const rst = $('rStages'); rst.textContent = '';
+  const stage = (label, st) => { const s = document.createElement('span'); const b = document.createElement('b'); b.textContent = st === 1 ? '✓' : st === 0 ? '✗' : '–'; s.append(label + ' ', b); rst.appendChild(s); return st === 1 ? t('yes') : st === 0 ? t('no') : '-'; };
+  const gOk = ev.gravity.failed ? 0 : 1, qOk = !G.L.quake ? -1 : ev.gravity.failed ? -1 : ev.quake.failed ? 0 : 1;
+  const mOk = ev.gravity.failed || (ev.quake && ev.quake.failed) ? -1 : worst <= (G.L.quake ? 0.9 : 0.8) ? 1 : 0;
+  const parts = [[t('stGrav'), gOk]]; if (G.L.quake) parts.push([t('stQuake'), qOk]); parts.push([t('stMargin'), mOk]);
+  rst.setAttribute('aria-label', parts.map(([l, s]) => l + ': ' + stage(l, s)).join(', '));
+  rst.hidden = false;
   // Predict-then-test: score the prediction against what the test did
   const pr = G.test.pred, firsts = fell ? firstFailures(ev) : []; let pred = null;
   if (pr) {
@@ -4432,13 +4474,14 @@ function finishTest() {
   $('rStars').innerHTML = complete ? starsHtml(ev.starCount, 'bigstars').replace('<span class="bigstars">', '').replace(/<\/span>$/, '') : '';
   $('rRec').hidden = !rec; $('rRec').textContent = t('newRecord');
   let note = '';
-  if (fell) { const sim = G.test.why === 'rFellQuake' ? ev.quake : ev.gravity; const byReason = {}; for (const [p, r] of sim.res) if (r.status === 'fail' && r.reason && r.reason !== 'support') (byReason[r.reason] = byReason[r.reason] || []).push(`${pieceName(p)} (${p.x},${p.z})`); note = Object.keys(byReason).map(k => t('why_' + k, { n: byReason[k].slice(0, 3).join(', ') + (byReason[k].length > 3 ? '…' : '') })).join(' · '); }
+  if (fell) { const sim = G.test.why === 'rFellQuake' ? ev.quake : ev.gravity; const byReason = {}; for (const [p, r] of sim.res) if (r.status === 'fail' && r.reason && r.reason !== 'support') (byReason[r.reason] = byReason[r.reason] || []).push(`${pieceName(p)} (${p.x},${p.z})`); note = Object.keys(byReason).map(k => t('why_' + k, { n: byReason[k].slice(0, 3).join(', ') + (byReason[k].length > 3 ? '…' : '') })).join(' · ');
+    // Tur 3: one rule-based "try this" line for the first failing piece's reason (shown only after the test, so Predict is not leaked)
+    const fp = firsts[0], fr = fp && sim.res.get(fp) ? sim.res.get(fp).reason : null; if (fr && t('hint_' + fr) !== 'hint_' + fr) note += '<br><i>' + t('hint_' + fr) + '</i>'; }
   else if (!complete) { note = ev.req.unmet.map(u => u === 'cover' ? t('reqCover', { n: ev.req.uncovered }) : u === 'dome' ? t('reqDome', { n: G.L.dome }) : u === 'minarets' ? t('reqMin', { a: G.pieces.filter(p => p.t === 'minaret').length, n: G.L.minarets }) : t('reqWinBad')).join(' · '); }
   else note = t('L')[G.li][1];
   $('rNote').innerHTML = note;
   const stars = [['star_dome', {}], ['star_stone', { n: Math.round(G.L.budget * G.L.par) }], [G.L.quake ? 'star_quake' : 'star_margin', {}]];
   $('rList').innerHTML = stars.map(([k, v], i) => `<div><i data-icon style="width:16px;height:16px;color:${ev.stars[i] && complete ? 'var(--gold)' : 'var(--ink2)'}">${ev.stars[i] && complete ? ICON.star.replace('<svg', '<svg fill="currentColor"') : ICON.dot}</i>${t(k, v)}</div>`).join('');
-  const worst = Math.max(ev.gravity.worst, ev.quake ? ev.quake.worst : 0);
   $('rKv').innerHTML = `<div><b>${ev.used}</b><span>${t('kUsed')} / ${G.L.budget}</span></div><div><b>${ev.req.bestDome || '-'}</b><span>${t('kDome')}</span></div><div><b>${Math.round(worst * 100)}%</b><span>${t('kStress')}</span></div>`;
   $('bNext').hidden = !complete || !!G.daily; $('bRShare').hidden = !complete; $('bRetry').innerHTML = `<i data-icon>${ICON.reset}</i><span>${t(complete ? 'retry' : 'rebuild')}</span>`;
   showOverlay('result'); G.camDist *= 1.05;

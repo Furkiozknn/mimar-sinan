@@ -1,5 +1,13 @@
 # Değişiklik günlüğü
 
+## v1.4 · Aralık 2026 (karşılaştırma turu)
+
+Yalnızca gösterim eklentileri: simülasyon, puanlama, yıldız eşikleri ve mevcut kayıt anahtarları değişmedi.
+
+- **Kademe şeridi:** sonuç ekranında «Yerçekimi · Deprem · Güvenlik payı» her biri ✓ / ✗ / – (ulaşılmadı). Mevcut değerlendirme çıktısından okunur, yeni hesap yok.
+- **Gerilme rekoru ve taş farkı:** tamamlanan siparişte en çok gerilme kişisel en iyiyle karşılaştırılır, artan taş 3. yıldız sınırıyla birlikte gösterilir. Yeni anahtar: `mimarsinan.bestmargin`. Günlük ve `?auto`/`?nosave` yazmaz.
+- **Çöküş sonrası «şunu dene» ipucu:** ilk kırılan parçanın nedenine göre tek cümlelik kural tabanlı öneri (payanda, ek ayak, altına dayanak…). Yalnızca testten sonra görünür; Tahmin Et'i etkilemez. Türkçe ve İngilizce.
+
 ## v1.3 · Aralık 2026 (oynanış turu)
 
 Yalnızca eklentiler: simülasyon, puanlama, bulmaca ve mevcut kayıt anahtarları değişmedi.
